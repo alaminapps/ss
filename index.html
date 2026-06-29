@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার মুদি দোকান - POS ও অ্যাডমিন</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Libraries CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- SweetAlert & jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+</head>
+<body>
+
+<div id="login-section">
+    <i class="fa-solid fa-store" style="font-size: 50px; color: var(--primary); margin-bottom: 15px;"></i>
+    <h2>দোকান অ্যাডমিন</h2>
+    <input type="email" id="email" class="login-input" placeholder="ইমেইল">
+    <input type="password" id="password" class="login-input" placeholder="পাসওয়ার্ড">
+    <button id="emailLoginBtn" class="btn-login">লগিন</button>
+</div>
+
+<div id="dashboard-section" class="container hidden">
+    <div class="header-top">
+        <div class="tabs">
+            <button id="tab-pos-btn" class="tab-btn active"><i class="fa-solid fa-calculator"></i> POS</button>
+            <button id="tab-inventory-btn" class="tab-btn"><i class="fa-solid fa-boxes-stacked"></i> স্টক ম্যানেজমেন্ট</button>
+            <button id="tab-reports-btn" class="tab-btn"><i class="fa-solid fa-chart-pie"></i> রিপোর্ট</button>
+        </div>
+        <div>
+            <span style="margin-right: 15px; font-weight: bold; color: var(--secondary);"><i class="fa-solid fa-user"></i> <span id="displaySellerName"></span></span>
+            <button id="logoutBtn" class="btn-logout"><i class="fa-solid fa-power-off"></i> লগআউট</button>
+        </div>
+    </div>
+
+    <!-- POS View -->
+    <div id="pos-view">
+        <div class="pos-grid">
+            <div class="pos-left">
+                <input type="text" id="posSearch" class="search-box" placeholder="মালের নাম লিখে খুঁজুন (যেমন: ডাল)...">
+                <span class="shortcut-hint">সার্চ বক্সে যেতে <b>F2</b> চাপুন</span>
+                <div id="productGrid" class="product-grid"></div>
+            </div>
+            <div class="pos-right">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f2f6; padding-bottom: 10px; margin-bottom: 15px;">
+                    <h3 style="margin: 0; color: var(--dark);"><i class="fa-solid fa-file-invoice"></i> বর্তমান মেমো</h3>
+                    <button id="clearCartBtn" class="btn-clear-cart"><i class="fa-solid fa-trash-can"></i> ক্লিয়ার</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="cart-table" id="cartTable">
+                        <thead><tr>
+                            <th style="border-radius: 6px 0 0 6px;">মাল</th>
+                            <th class="text-center">রেট (৳)</th>
+                            <th class="text-center">পরিমাণ</th>
+                            <th class="text-right">মোট (৳)</th>
+                            <th class="text-center" style="border-radius: 0 6px 6px 0;"></th>
+                        </tr></thead>
+                        <tbody id="cartBody"></tbody>
+                    </table>
+                </div>
+                <div class="cart-total">মোট বিল: ৳ <span id="cartTotalVal">0.00</span></div>
+                <button id="checkoutBtn" class="btn-checkout"><i class="fa-solid fa-check-circle"></i> বিল কনফার্ম করুন</button>
+                <span class="shortcut-hint" style="text-align:center; margin-top:10px;">কীবোর্ড শর্টকাট: <b>Ctrl + Enter</b></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory View -->
+    <div id="inventory-view" class="hidden">
+        <div class="dashboard-stats">
+            <div class="stat-card bg-blue">
+                <i class="fa-solid fa-boxes-stacked"></i><h4>বর্তমান ইনভেস্টমেন্ট</h4><p>৳ <span id="statInvestment">0.00</span></p>
+            </div>
+            <div class="stat-card bg-green">
+                <i class="fa-solid fa-cart-shopping"></i><h4>সর্বমোট বিক্রি</h4><p>৳ <span id="statSales">0.00</span></p>
+            </div>
+            <div class="stat-card bg-purple">
+                <i class="fa-solid fa-hand-holding-dollar"></i><h4>সর্বমোট লাভ</h4><p>৳ <span id="statProfit">0.00</span></p>
+            </div>
+            <div class="stat-card bg-red" id="alertCardBtn" title="ক্লিক করে শর্ট লিস্ট দেখুন">
+                <i class="fa-solid fa-triangle-exclamation"></i><h4>স্টক অ্যালার্ট (শেষের দিকে)</h4><p><span id="statLowStock">0</span> টি মাল</p>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <input type="text" id="productName" placeholder="মালের নাম">
+            <input type="number" step="any" id="productQty" placeholder="পরিমাণ">
+            <select id="productUnit">
+                <option value="কেজি">কেজি</option><option value="পিস">পিস</option>
+                <option value="প্যাকেট">প্যাকেট</option><option value="লিটার">লিটার</option><option value="বস্তা">বস্তা</option>
+            </select>
+            <input type="number" step="any" id="productBuyPrice" placeholder="কেনা দাম (একক)">
+            <input type="number" step="any" id="productSellPrice" placeholder="বিক্রি দাম (একক)">
+            <input type="number" id="productAlertLimit" placeholder="অ্যালার্ট লিমিট (যেমন: 5)" title="স্টক এই সংখ্যার নিচে আসলে অ্যালার্ট দিবে">
+            <button id="addBtn" class="btn-add-new"><i class="fa-solid fa-plus"></i> যুক্ত করুন</button>
+            <button id="resetBtn" class="btn-reset" onclick="document.querySelectorAll('.form-group input').forEach(el => el.value = '');"><i class="fa-solid fa-rotate-left"></i> ক্লিয়ার</button>
+        </div>
+
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+            <button id="resetFilterBtn" class="btn-show-all hidden"><i class="fa-solid fa-arrows-rotate"></i> সবগুলো মাল দেখুন (ফিল্টার ক্লিয়ার)</button>
+            
+            <div style="overflow-x: auto;">
+                <table id="invDataTable" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>নাম</th>
+                            <th>স্টক</th>
+                            <th class="text-right">কেনা দাম</th>
+                            <th class="text-right" style="color:#e67e22;">মোট খরচ (Invest)</th>
+                            <th class="text-right">বিক্রি দাম</th>
+                            <th class="text-center">অ্যাকশন</th>
+                            <th style="display:none;">AlertLimit</th>
+                            <th style="display:none;">RawStock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports View -->
+    <div id="reports-view" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <h2 style="color: var(--primary); margin: 0;"><i class="fa-solid fa-chart-line"></i> ব্যবসার রিপোর্ট</h2>
+            <div class="report-tabs">
+                <button id="showSalesBtn" class="tab-btn active"><i class="fa-solid fa-tags"></i> বিক্রির তালিকা</button>
+                <button id="showPurchaseBtn" class="tab-btn"><i class="fa-solid fa-truck-loading"></i> স্টক কেনার তালিকা</button>
+            </div>
+        </div>
+        
+        <div class="report-filter" style="margin-top: 20px;">
+            <label><strong>তারিখ থেকে:</strong></label>
+            <input type="date" id="reportStartDate">
+            <label><strong>পর্যন্ত:</strong></label>
+            <input type="date" id="reportEndDate">
+            
+            <label><strong>সেলসম্যান:</strong></label>
+            <select id="salesmanFilter">
+                <option value="All">সবাই</option>
+            </select>
+
+            <button id="generateReportBtn"><i class="fa-solid fa-search"></i> খুঁজুন</button>
+            <button id="printReportBtn" class="btn-print-report"><i class="fa-solid fa-print"></i> A4 প্রিন্ট</button>
+        </div>
+
+        <div class="report-summary-box">
+            <div class="report-box">
+                <h3>মোট কেনা (Purchase)</h3><p style="color: #e67e22;">৳ <span id="repTotalPurchase">0.00</span></p>
+            </div>
+            <div class="report-box">
+                <h3>মোট বিক্রি (Sales)</h3><p style="color: #27ae60;">৳ <span id="repTotalSales">0.00</span></p>
+            </div>
+            <div class="report-box">
+                <h3>নিট লাভ (Profit)</h3><p style="color: #8e44ad;">৳ <span id="repTotalProfit">0.00</span></p>
+            </div>
+        </div>
+
+        <div class="salesman-tracker-box">
+            <h3 style="margin-top:0; color:var(--dark);"><i class="fa-solid fa-users"></i> সেলসম্যানদের পারফরম্যান্স</h3>
+            <div id="salesmanGrid" class="salesman-grid"></div>
+        </div>
+
+        <div id="sales-table-container">
+            <h3 style="margin-bottom: 15px; color: var(--success); border-bottom: 2px solid #eee; padding-bottom: 8px;"><i class="fa-solid fa-tags"></i> বিক্রির বিস্তারিত রিপোর্ট</h3>
+            <table id="salesDataTable" class="display" style="width:100%">
+                <thead style="background: var(--success); color: white;">
+                    <tr><th>তারিখ</th><th>মালের নাম</th><th>পরিমাণ</th><th class="text-right">বিক্রি রেট</th><th class="text-right">মোট বিল</th><th class="text-right">লাভ</th><th>পেমেন্ট</th><th>বিক্রেতা</th></tr>
+                </thead>
+                <tbody id="repSalesTable"></tbody>
+            </table>
+        </div>
+
+        <div id="purchase-table-container" class="hidden">
+            <h3 style="margin-bottom: 15px; color: #e67e22; border-bottom: 2px solid #eee; padding-bottom: 8px;"><i class="fa-solid fa-truck-loading"></i> স্টক কেনার বিস্তারিত রিপোর্ট</h3>
+            <table id="purchaseDataTable" class="display" style="width:100%">
+                <thead style="background: #e67e22; color: white;">
+                    <tr><th>তারিখ</th><th>মালের নাম</th><th>পরিমাণ</th><th class="text-right">কেনা রেট</th><th class="text-right">মোট খরচ</th><th>এন্ট্রি করেছেন</th></tr>
+                </thead>
+                <tbody id="repPurchaseTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Print Templates -->
+<div id="print-section">
+    <div class="receipt-header">
+        <h2>আমার মুদি দোকান</h2>
+        <p>বাইপাইল, সাভার, ঢাকা</p>
+        <p>মোবাইল: ০১৭১২-৩৪৫৬৭৮</p>
+    </div>
+    <div class="dashed-line"></div>
+    <div class="receipt-details">
+        <p>মেমো নং: <span id="printInvoiceId"></span></p>
+        <p>তারিখ: <span id="printDate"></span></p>
+        <p>বিক্রেতা: <span id="printSeller"></span></p>
+    </div>
+    <div class="dashed-line"></div>
+    
+    <table class="print-table">
+        <thead>
+            <tr>
+                <th style="width: 40%;">বিবরণ</th>
+                <th style="width: 20%; text-align: center;">দর (৳)</th>
+                <th style="width: 20%; text-align: center;">পরিমাণ</th>
+                <th style="width: 20%; text-align: right;">মোট (৳)</th>
+            </tr>
+        </thead>
+        <tbody id="printCartBody"></tbody>
+    </table>
+    
+    <div class="dashed-line"></div>
+    <div class="print-total-section">
+        <p>উপ-মোট (Subtotal): ৳ <span id="printSubTotal">0.00</span></p>
+        <p id="printDiscountRow" style="color:#d35400;">ছাড় (Discount): ৳ <span id="printDiscount">0.00</span></p>
+        <p class="print-grand-total">সর্বমোট (Total): ৳ <span id="printTotal">0.00</span></p>
+        <p style="margin-top: 5px; font-weight:bold;">পেমেন্ট মেথড: <span id="printPayMethod">ক্যাশ</span></p>
+    </div>
+    <div class="dashed-line"></div>
+    <div class="print-footer">
+        <p>পণ্য পরিবর্তনের জন্য মেমো সাথে আনুন।</p>
+        <p>ধন্যবাদ! আবার আসবেন।</p>
+    </div>
+</div>
+
+<div id="print-report-section">
+    <div class="doc-header">
+        <h1>আমার মুদি দোকান</h1>
+        <p>বাইপাইল, ঢাকা</p>
+        <p><strong id="printReportTitle">ব্যবসায়িক রিপোর্ট</strong></p>
+        <p>রিপোর্টের তারিখ: <span id="docDateRange">সম্পূর্ণ সময়কাল</span></p>
+    </div>
+
+    <div class="doc-table" id="docSalesSection">
+        <h3>বিক্রির বিস্তারিত (Sales Statement)</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead><tr><th>তারিখ</th><th>মালের নাম</th><th>পরিমাণ</th><th class="text-right">রেট (৳)</th><th class="text-right">মোট (৳)</th><th class="text-right">লাভ (৳)</th><th>পেমেন্ট</th><th>বিক্রেতা</th></tr></thead>
+            <tbody id="docSalesBody"></tbody>
+        </table>
+    </div>
+
+    <div class="doc-table" id="docPurchaseSection">
+        <h3>স্টক কেনার বিস্তারিত (Purchase Statement)</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead><tr><th>তারিখ</th><th>মালের নাম</th><th>পরিমাণ</th><th class="text-right">রেট (৳)</th><th class="text-right">মোট (৳)</th><th>এন্ট্রি করেছেন</th></tr></thead>
+            <tbody id="docPurchaseBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Custom JS -->
+<script type="module" src="app.js"></script>
+</body>
+</html>
